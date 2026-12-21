@@ -1,0 +1,13 @@
+{
+  "name": "digitale-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node serve.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/mona-sans": "^5.3.1"
+  }
+}

@@ -1,7 +1,9 @@
 // Turns src/ into a plain static website in dist/. No framework needed to host it.
 import { mkdirSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
+import { buildSync } from 'esbuild';
 import { site, chapters, services, problems, steps, plans } from './src/content.mjs';
 import { icon, mark, arrow } from './src/icons.mjs';
+import { scenes, fan } from './src/scenes.mjs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const byId = Object.fromEntries(services.map((s) => [s.id, s]));
@@ -10,13 +12,19 @@ const btn = (href, text) => `<a class="btn" href="${href}">${roll(text)}</a>`;
 const more = (href, text) => `<a class="more" href="${href}">${text}${arrow}</a>`;
 const list = (items) => `<ul>${items.map((g) => `<li>${g}</li>`).join('')}</ul>`;
 
-// Hero: one customer's journey, told in four pictures
-const journey = [
-  { cls: 'reel', text: 'They see your video', use: 'video', art: '<div class="phone"><i class="sun"></i><i class="loaf"></i><i class="play"></i><b>Fresh at 7am</b><i class="heart"></i><i class="bar"></i></div>' },
-  { cls: 'find', text: 'They search for you', use: 'seo-analytics', art: '<div class="box"><span>bakery near me</span></div><div class="hits"><p class="you"><b>Your bakery</b><i></i></p><p><b></b><i></i></p><p><b></b><i></i></p></div>' },
-  { cls: 'site', text: 'They visit your website', use: 'web-development', art: '<div class="win"><div class="dots"><i></i><i></i><i></i></div><b>Fresh bread, every morning</b><em>Order now</em><i class="loaf"></i><svg class="ptr" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z"/></svg></div>' },
-  { cls: 'chat', text: 'They contact you', use: 'lead-generation', art: '<p class="in">Hello! Can I order a cake for Sunday?</p><p class="outg">Yes, of course. For how many guests?</p><p class="new">New customer</p>' },
+// Opening film: one small shop, from a closed shutter to a busy counter
+const story = [
+  { text: 'This bakery is good, but few people know about it.' },
+  { text: 'First, we give it a clear identity.', use: 'branding' },
+  { text: 'Then we open it online.', use: 'web-development' },
+  { text: 'We help people find it.', use: 'seo-analytics' },
+  { text: 'And customers keep coming back.', use: 'lead-generation' },
 ];
+const filmHead = (title, text, shot) => `<section class="film film-head" data-film="head" data-shot="${shot}">
+  <div class="film-pin"><canvas aria-hidden="true"></canvas>
+    <div class="shot shot-0"><h1>${title}</h1><p>${text}</p></div>
+  </div>
+</section>`;
 
 const contactRows = () => {
   const r = [];
@@ -41,9 +49,10 @@ const page = ({ file, title, desc, body }) => {
 <meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta name="theme-color" content="#F5F4F9">
+<meta name="theme-color" content="#FFCB1F">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')</script>
 </head>
@@ -76,24 +85,26 @@ ${body}
     <p>© ${new Date().getFullYear()} ${site.name}. All rights reserved.</p>
   </div>
 </footer>
-<script>window.DT=${JSON.stringify({ email: site.email, whatsapp: site.whatsapp, endpoint: site.formEndpoint })}</script>
+<script>window.DT=${JSON.stringify({ email: site.email, whatsapp: site.whatsapp, endpoint: site.formEndpoint }).replace(/</g, '\\u003c')}</script>
 <script src="assets/main.js"></script>
+<script src="assets/film.js" defer></script>
 </body>
 </html>`);
 };
 
 const home = `
-<section class="hero">
-  <div class="hero-t">
-    <h1>Turning first impressions into loyal customers.</h1>
-    <div class="hero-s">
-      <p>${site.name} is a digital marketing agency. We help people discover your business, trust it and contact you. Here is how a local bakery gains a new customer.</p>
+<section class="film" data-film="full" aria-label="Introduction">
+  <div class="film-pin">
+    <canvas aria-hidden="true"></canvas>
+    <div class="shot shot-0" data-scene>
+      <h1>Turning first impressions into loyal customers.</h1>
+      <p>We help people discover your business, trust it and contact you.</p>
       <div class="acts">${btn('#contact', 'Start a project')}${more('services.html', 'See all services')}</div>
     </div>
+    ${story.map((s) => `<div class="shot" data-scene><h2>${s.text}</h2>${s.use ? more(`services.html#${s.use}`, byId[s.use].name) : ''}</div>`).join('\n    ')}
+    <div class="film-foot"><span class="reel" aria-hidden="true"><i></i></span><a href="#services">Skip to services</a></div>
+    <div class="flood"></div>
   </div>
-  <ol class="journey">
-    ${journey.map((j) => `<li class="${j.cls}"><div class="pic-card" aria-hidden="true">${j.art}</div><i class="track" aria-hidden="true"></i><h2>${j.text}</h2>${more(`services.html#${j.use}`, byId[j.use].name)}</li>`).join('\n    ')}
-  </ol>
 </section>
 
 <section class="stack" id="services" aria-labelledby="stack-h">
@@ -103,7 +114,8 @@ const home = `
   </div>
   ${chapters.map((c, n) => `<article class="group ch-${c.id}" style="--i:${n};--n:${services.filter((s) => s.ch === c.id).length}"><div class="group-in">
     <div class="group-t"><h3>${c.name}</h3><p>${c.line}</p></div>
-    <ul>${services.filter((s) => s.ch === c.id).map((s) => `<li><a href="services.html#${s.id}">${icon(s.icon)}<span><strong>${s.name}</strong><span>${s.short}</span></span></a></li>`).join('')}</ul>
+    <div class="group-b"><div class="frame"><i class="awn"></i>${scenes[c.id]}</div>
+    <ul>${services.filter((s) => s.ch === c.id).map((s) => `<li><a href="services.html#${s.id}">${icon(s.icon)}<span><strong>${s.name}</strong><span>${s.short}</span></span></a></li>`).join('')}</ul></div>
   </div></article>`).join('\n  ')}
 </section>
 
@@ -112,7 +124,7 @@ const home = `
     <h2 id="flip-h">Are you facing any of these challenges?</h2>
     <div class="cards">
       ${problems.map((p, n) => `<article class="card c${n}"><div class="card-in">
-        <div class="face front"><p>${p.say}</p><button type="button" class="turn">See our solution</button></div>
+        <div class="face front">${icon(byId[p.use[0]].icon)}<p>${p.say}</p><button type="button" class="turn">See our solution</button></div>
         <div class="face back"><p>${p.fix}</p><div>${p.use.map((u) => more(`services.html#${u}`, byId[u].name)).join('')}</div></div>
       </div></article>`).join('\n      ')}
     </div>
@@ -121,14 +133,16 @@ const home = `
 
 <section class="process" id="process" aria-labelledby="proc-h">
   <h2 id="proc-h">How we work with you</h2>
+  <div class="arc" aria-hidden="true"><i class="path"></i><i class="sun"></i></div>
   <ol>
-    ${steps.map((s, n) => `<li class="flap f${n}"><div class="flap-in"><span class="num" aria-hidden="true">${n + 1}</span><h3>${s.name}</h3><p>${s.text}</p><p class="out"><span>You get</span> ${s.out}</p></div></li>`).join('\n    ')}
+    ${steps.map((s) => `<li><h3>${s.name}</h3><p>${s.text}</p><p class="out"><span>You get</span> ${s.out}</p></li>`).join('\n    ')}
   </ol>
 </section>
 
 <section class="tease" aria-labelledby="tease-h">
-  <h2 id="tease-h">Led by ${site.founder}</h2>
-  <div>
+  ${fan}
+  <div class="tease-t">
+    <h2 id="tease-h">Led by ${site.founder}</h2>
     <p>${site.founder} founded ${site.name} to keep strategy, creative and technology in one team, so that clients do not have to manage several agencies.</p>
     ${more('about.html', 'About the agency')}
   </div>
@@ -157,13 +171,10 @@ const home = `
 </section>`;
 
 const servicesPage = `
-<section class="page-head">
-  <h1>Everything your business needs to grow online.</h1>
-  <p>Take one service or the full set. One team handles the planning, the work and the results.</p>
-</section>
+${filmHead('Everything your business needs to grow online.', 'Take one service or the full set. One team handles the planning, the work and the results.', 'services')}
 ${chapters.map((c) => `
 <section class="chap ch-${c.id}" id="${c.id}" aria-labelledby="${c.id}-h">
-  <div class="chap-side"><h2 id="${c.id}-h">${c.name}</h2><p>${c.line}</p></div>
+  <div class="chap-side">${scenes[c.id]}<div><h2 id="${c.id}-h">${c.name}</h2><p>${c.line}</p></div></div>
   <div class="chap-list">
     ${services.filter((s) => s.ch === c.id).map((s) => `<article class="svc" id="${s.id}">
       <div class="svc-pic">${icon(s.icon)}</div>
@@ -180,17 +191,15 @@ ${chapters.map((c) => `
 </section>`;
 
 const about = `
-<section class="page-head">
-  <h1>Digital expertise, meaningful stories.</h1>
-  <p>${site.name} is a full-service digital marketing agency. We help startups and growing businesses reach the right customers and earn their trust.</p>
-</section>
+${filmHead('Digital expertise, meaningful stories.', `${site.name} is a full-service digital marketing agency. We help startups and growing businesses reach the right customers and earn their trust.`, 'about')}
 <section class="sides">
   <div class="side-a"><h2>Digi</h2><p>Research, tracking, search, ads and code. This helps us understand your customers, what interests them, and what each enquiry costs you.</p></div>
   <div class="side-b"><h2>Tale</h2><p>Branding, video, design and writing. This helps people notice your business, remember it and recommend it to others.</p></div>
 </section>
 <section class="founder" id="founder" aria-labelledby="f-h">
-  <h2 id="f-h">${site.founder}</h2>
+  ${fan}
   <div class="founder-t">
+    <h2 id="f-h">${site.founder}</h2>
     <p class="role">Founder, ${site.name}</p>
     <p>${site.founder} founded ${site.name} on a simple idea: data and creativity work best together. Every project follows this approach, whether it is a first website or a national campaign.</p>
   </div>
@@ -212,7 +221,10 @@ page({ file: 'index.html', title: `${site.name} | Digital marketing agency`, des
 page({ file: 'services.html', title: `Services | ${site.name}`, desc: 'Sixteen digital marketing services: research, branding, web and app development, video, social media, SEO, ads, lead generation and more.', body: servicesPage });
 page({ file: 'about.html', title: `About | ${site.name}`, desc: `${site.name} is a full-service digital marketing agency founded by ${site.founder}.`, body: about });
 for (const f of ['style.css', 'main.js', 'favicon.svg']) copyFileSync(`src/assets/${f}`, `dist/assets/${f}`);
+copyFileSync('node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2', 'dist/assets/poppins.woff2');
+copyFileSync('node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-wdth-normal.woff2', 'dist/assets/anek-latin.woff2');
 copyFileSync('node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2', 'dist/assets/mona-sans.woff2');
+buildSync({ entryPoints: ['src/assets/film.js'], outfile: 'dist/assets/film.js', bundle: true, minify: true, format: 'iife', target: 'es2020', legalComments: 'none' });
 console.log('Built dist/ (3 pages)');
 if (!site.email && !site.whatsapp && !site.formEndpoint)
   console.warn('Note: no email, WhatsApp or formEndpoint in src/content.mjs, so the contact form cannot deliver messages yet.');

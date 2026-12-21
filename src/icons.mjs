@@ -19,5 +19,5 @@ const i = {
 };
 
 export const icon = (name) => `<svg class="pic" viewBox="0 0 96 96" aria-hidden="true">${i[name]}</svg>`;
-export const mark = `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path class="ma" d="M2 9l18-7v29L2 38z"/><path class="mb" d="M20 2l18 7v29l-18-7z"/></svg>`;
+export const mark = `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path class="mb" d="M8 21h8v11H8zM20 13h8v19h-8zM32 4h8v28h-8z"/><path class="ma" d="M3 35c8-3 16-2 21 3 5-5 13-6 21-3v7c-8-3-16-2-21 3-5-5-13-6-21-3z"/></svg>`;
 export const arrow = `<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 4.500L16.500 10 11 15.500" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;

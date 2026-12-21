@@ -7,7 +7,7 @@
   const motion = document.documentElement.classList.contains('motion');
 
   /* ---------- Layout positions, unaffected by transforms ---------- */
-  const pageTop = (el) => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
+  const pageTop = (el) => { let y = 0; if (el instanceof SVGElement) el = el.parentElement; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
   const measures = [];
   const measure = () => measures.forEach((f) => f());
   const frames = [];           // each: (scrollY, seconds, dt) => void
@@ -22,6 +22,10 @@
   burger.addEventListener('click', () => setMenu(!top.classList.contains('open')));
   $('#nav').addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && top.classList.contains('open')) { setMenu(false); burger.focus(); } });
+  // Over a film the header is clear with light text
+  const film = $('.film');
+  const tint = () => top.classList.toggle('over', !!film && scrollY < film.offsetTop + film.offsetHeight - 70);
+  addEventListener('scroll', tint, { passive: true }); addEventListener('resize', tint); tint();
   let lastY = scrollY;
   addEventListener('scroll', () => {
     const y = scrollY;
@@ -30,24 +34,50 @@
     lastY = y;
   }, { passive: true });
 
-  /* ---------- Hero: plays the customer journey twice, then rests ---------- */
-  function journey(ol) {
-    const items = [...ol.children], total = items.length * 2;
-    let n = 0, timer;
-    const show = (k) => items.forEach((li, i) => {
-      li.classList.toggle('on', i === k);
-      li.classList.toggle('done', i < k || k < 0);
+  /* ---------- Process: the sun crosses the sky and lights each step ---------- */
+  function arc(sec) {
+    const box = $('.arc', sec), list = $$('li', sec); let y0, W, H, at = 0;
+    measures.push(() => { y0 = pageTop(sec); W = box.clientWidth; H = box.clientHeight; });
+    frames.push((y, t, dt) => {
+      if (y0 > y + innerHeight || y0 + sec.offsetHeight < y) return;
+      const goal = clamp((y + innerHeight * 0.72 - y0) / (sec.offsetHeight * 0.95));
+      at += (goal - at) * (1 - Math.exp(-dt * 5));
+      const a = Math.PI * (1 - at), x = W / 2 + (W / 2) * Math.cos(a), h = H * Math.sin(a);
+      sec.style.setProperty('--sx', x.toFixed(1) + 'px'); sec.style.setProperty('--sy', (H - h).toFixed(1) + 'px');
+      list.forEach((li, i) => li.classList.toggle('lit', at > 0.06 + i * 0.235));
     });
-    const next = () => {
-      if (n === total) { show(-1); return; }
-      show(n++ % items.length);
-      timer = setTimeout(next, 3000);
-    };
-    timer = setTimeout(next, 900);
-    // Pointing at a card replays just that card
-    items.forEach((li, i) => {
-      li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(timer); n = total; show(i); } });
-      li.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(-1); });
+  }
+
+  /* ---------- Headings rise into frame ---------- */
+  function reveal() {
+    // Headings arrive word by word
+    $$('main h1, main h2').forEach((h) => {
+      h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `<span class="w" style="--w:${i}"><i>${w}</i></span>`).join(' ');
+      h.classList.add('split');
+    });
+    $$('.shot-0, .film-head .shot').forEach((el) => setTimeout(() => el.classList.add('on'), 250));
+    const els = $$('main > section:not(.film) h2, .contact .sheet, .tease-t > p, .founder-t > p, .card, .plan, .promise dl > div, .svc');
+    const io = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach((el) => { if (!el.matches('h2, .card, .plan')) el.classList.add('rv'); io.observe(el); });
+  }
+
+  /* ---------- Illustrated scenes: near layers travel further than distant ones ---------- */
+  function depth(list) {
+    if (!list.length) return;
+    const set = list.map((el) => ({ el, seen: false, last: 9, layers: $$('[data-d]', el).map((g) => ({ g, d: +g.dataset.d })) }));
+    const io = new IntersectionObserver((es) => es.forEach((e) => { const s = set.find((x) => x.el === e.target); s.seen = e.isIntersecting; s.el.classList.toggle('live', s.seen); }));
+    set.forEach((s) => io.observe(s.el));
+    let mx = 0, cx = 0;
+    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') mx = e.clientX / innerWidth - 0.5; }, { passive: true });
+    frames.push((y, t, dt) => {
+      cx += (mx - cx) * (1 - Math.exp(-dt * 3));
+      for (const s of set) {
+        if (!s.seen) continue;
+        const r = s.el.getBoundingClientRect(), c = clamp((r.top + r.height / 2) / innerHeight - 0.5, -0.8, 0.8), sum = c + cx * 3;
+        if (Math.abs(sum - s.last) < 0.002) continue;
+        s.last = sum;
+        for (const l of s.layers) l.g.style.transform = `translate(${(-cx * 46 * l.d).toFixed(1)}px,${(c * 62 * l.d).toFixed(1)}px)`;
+      }
     });
   }
 
@@ -115,10 +145,12 @@
 
   if (motion) {
     const start = () => {
-      if ($('.journey')) journey($('.journey'));
+      reveal();
+      depth($$('.scene'));
+      if ($('.arc')) arc($('.process'));
       if ($('.stack')) stack($('.stack'));
       if ($('.flip')) cards($('.flip'));
-      unfold($$('.flap, .svc-pic, .plan, .sides > div'));
+      unfold($$('.svc-pic, .plan, .sides > div, .scene, .fan'));
       measure();
       let last = performance.now();
       const loop = (ms) => {

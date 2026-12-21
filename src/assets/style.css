@@ -16,7 +16,7 @@
   --orange: #FF8B4D;
   --mint: #BDE6D0;
   --mist: #EEF7F2;
-  --gut: clamp(20px, 5vw, 120px);
+  --gut: clamp(20px, 11vw - 40px, 220px);
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 

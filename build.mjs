@@ -14,8 +14,8 @@ const list = (items) => `<ul>${items.map((g) => `<li>${g}</li>`).join('')}</ul>`
 const journey = [
   { cls: 'reel', text: 'They see your video', use: 'video', art: '<div class="phone"><i class="sun"></i><i class="loaf"></i><i class="play"></i><b>Fresh at 7am</b><i class="heart"></i><i class="bar"></i></div>' },
   { cls: 'find', text: 'They search for you', use: 'seo-analytics', art: '<div class="box"><span>bakery near me</span></div><div class="hits"><p class="you"><b>Your bakery</b><i></i></p><p><b></b><i></i></p><p><b></b><i></i></p></div>' },
-  { cls: 'site', text: 'They visit your website', use: 'web-development', art: '<div class="win"><div class="dots"><i></i><i></i><i></i></div><b>Bread worth waking up for</b><em>Order now</em><i class="loaf"></i><svg class="ptr" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z"/></svg></div>' },
-  { cls: 'chat', text: 'They get in touch', use: 'lead-generation', art: '<p class="in">Hi! Can I order a cake for Sunday?</p><p class="outg">Yes, of course. How many people?</p><p class="new">New customer</p>' },
+  { cls: 'site', text: 'They visit your website', use: 'web-development', art: '<div class="win"><div class="dots"><i></i><i></i><i></i></div><b>Fresh bread, every morning</b><em>Order now</em><i class="loaf"></i><svg class="ptr" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z"/></svg></div>' },
+  { cls: 'chat', text: 'They contact you', use: 'lead-generation', art: '<p class="in">Hello! Can I order a cake for Sunday?</p><p class="outg">Yes, of course. For how many guests?</p><p class="new">New customer</p>' },
 ];
 
 const contactRows = () => {
@@ -63,13 +63,14 @@ ${body}
 <footer class="foot">
   <div class="foot-grid">
     <div class="foot-lead">
-      <p>Tell us where you want your business to be. We’ll tell you honestly how marketing can help.</p>
+      <p>Tell us where you want your business to be. We will give you honest advice on how marketing can help.</p>
       ${more('index.html#contact', 'Start a project')}
     </div>
     ${chapters.map((c) => `<div><h2>${c.name}</h2><ul>${services.filter((s) => s.ch === c.id).map((s) => `<li><a href="services.html#${s.id}">${s.name}</a></li>`).join('')}</ul></div>`).join('\n    ')}
   </div>
   <p class="foot-word" aria-hidden="true"><span>Digi</span><span>Tale</span></p>
   <div class="foot-base">
+    ${site.address ? `<address>Office: ${esc(site.address)}</address>` : ''}
     <p>Founded by <a href="about.html#founder">${site.founder}</a></p>
     ${social.length ? `<p class="soc">${social.map(([n, u]) => `<a href="${esc(u)}" rel="noopener" target="_blank">${n}</a>`).join('')}</p>` : ''}
     <p>© ${new Date().getFullYear()} ${site.name}. All rights reserved.</p>
@@ -84,9 +85,9 @@ ${body}
 const home = `
 <section class="hero">
   <div class="hero-t">
-    <h1>From first look to loyal customer.</h1>
+    <h1>Turning first impressions into loyal customers.</h1>
     <div class="hero-s">
-      <p>${site.name} is a digital marketing agency. We help people find your business, like what they see and get in touch, the way this bakery’s next customer does.</p>
+      <p>${site.name} is a digital marketing agency. We help people discover your business, trust it and contact you. Here is how a local bakery gains a new customer.</p>
       <div class="acts">${btn('#contact', 'Start a project')}${more('services.html', 'See all services')}</div>
     </div>
   </div>
@@ -108,10 +109,10 @@ const home = `
 
 <section class="flip" aria-labelledby="flip-h">
   <div class="flip-pin">
-    <h2 id="flip-h">Does one of these sound like you?</h2>
+    <h2 id="flip-h">Are you facing any of these challenges?</h2>
     <div class="cards">
       ${problems.map((p, n) => `<article class="card c${n}"><div class="card-in">
-        <div class="face front"><p>${p.say}</p><button type="button" class="turn">Turn it over</button></div>
+        <div class="face front"><p>${p.say}</p><button type="button" class="turn">See our solution</button></div>
         <div class="face back"><p>${p.fix}</p><div>${p.use.map((u) => more(`services.html#${u}`, byId[u].name)).join('')}</div></div>
       </div></article>`).join('\n      ')}
     </div>
@@ -119,7 +120,7 @@ const home = `
 </section>
 
 <section class="process" id="process" aria-labelledby="proc-h">
-  <h2 id="proc-h">How a project unfolds</h2>
+  <h2 id="proc-h">How we work with you</h2>
   <ol>
     ${steps.map((s, n) => `<li class="flap f${n}"><div class="flap-in"><span class="num" aria-hidden="true">${n + 1}</span><h3>${s.name}</h3><p>${s.text}</p><p class="out"><span>You get</span> ${s.out}</p></div></li>`).join('\n    ')}
   </ol>
@@ -128,15 +129,15 @@ const home = `
 <section class="tease" aria-labelledby="tease-h">
   <h2 id="tease-h">Led by ${site.founder}</h2>
   <div>
-    <p>${site.founder} founded ${site.name} to keep strategy, creative and technology in one team, so nothing gets lost between three different agencies.</p>
+    <p>${site.founder} founded ${site.name} to keep strategy, creative and technology in one team, so that clients do not have to manage several agencies.</p>
     ${more('about.html', 'About the agency')}
   </div>
 </section>
 
 <section class="contact" id="contact" aria-labelledby="contact-h">
   <div class="contact-side">
-    <h2 id="contact-h">Tell us your side of it.</h2>
-    <p>A few lines is enough. Say what you sell, who buys it and what you’d like to change.</p>
+    <h2 id="contact-h">Tell us about your project.</h2>
+    <p>Share a few details about your business, your customers and your goals. We will be glad to help.</p>
     ${contactRows()}
   </div>
   <form class="sheet" id="brief" novalidate>
@@ -149,16 +150,16 @@ const home = `
       <legend>What do you need help with?</legend>
       <div class="chips">${services.map((s) => `<label><input type="checkbox" name="service" value="${esc(s.name)}" data-id="${s.id}"><span>${s.name}</span></label>`).join('')}</div>
     </fieldset>
-    <label>What would you like to change?<textarea name="message" rows="4"></textarea></label>
+    <label>Tell us about your goals<textarea name="message" rows="4"></textarea></label>
     <p class="form-msg" role="status"></p>
-    <button class="btn" type="submit">${roll('Send project brief')}</button>
+    <button class="btn" type="submit">${roll('Send enquiry')}</button>
   </form>
 </section>`;
 
 const servicesPage = `
 <section class="page-head">
-  <h1>Everything it takes to get chosen.</h1>
-  <p>Take one service or the full set. The same team plans it, makes it and measures it.</p>
+  <h1>Everything your business needs to grow online.</h1>
+  <p>Take one service or the full set. One team handles the planning, the work and the results.</p>
 </section>
 ${chapters.map((c) => `
 <section class="chap ch-${c.id}" id="${c.id}" aria-labelledby="${c.id}-h">
@@ -180,27 +181,27 @@ ${chapters.map((c) => `
 
 const about = `
 <section class="page-head">
-  <h1>Half digital, half storyteller.</h1>
-  <p>${site.name} is a full-service digital marketing agency. We help startups and growing businesses get found, get understood and get chosen.</p>
+  <h1>Digital expertise, meaningful stories.</h1>
+  <p>${site.name} is a full-service digital marketing agency. We help startups and growing businesses reach the right customers and earn their trust.</p>
 </section>
 <section class="sides">
-  <div class="side-a"><h2>Digi</h2><p>Research, tracking, search, ads and code. This side tells us who your customers are, what they respond to, and what each enquiry costs you.</p></div>
-  <div class="side-b"><h2>Tale</h2><p>Brand, film, design and words. This side gives people a reason to stop, a reason to care and something to repeat to a friend.</p></div>
+  <div class="side-a"><h2>Digi</h2><p>Research, tracking, search, ads and code. This helps us understand your customers, what interests them, and what each enquiry costs you.</p></div>
+  <div class="side-b"><h2>Tale</h2><p>Branding, video, design and writing. This helps people notice your business, remember it and recommend it to others.</p></div>
 </section>
 <section class="founder" id="founder" aria-labelledby="f-h">
   <h2 id="f-h">${site.founder}</h2>
   <div class="founder-t">
     <p class="role">Founder, ${site.name}</p>
-    <p>${site.founder} founded ${site.name} on a simple idea: the people who read the numbers and the people who tell the story should sit at the same table. Every project here starts that way, whether it is a first website or a national campaign.</p>
+    <p>${site.founder} founded ${site.name} on a simple idea: data and creativity work best together. Every project follows this approach, whether it is a first website or a national campaign.</p>
   </div>
 </section>
 <section class="promise" aria-labelledby="pr-h">
   <h2 id="pr-h">What you can expect from us</h2>
   <dl>
-    <div><dt>Strategy before spend</dt><dd>We agree what success looks like and how we’ll measure it before any budget goes out.</dd></div>
-    <div><dt>One team, one conversation</dt><dd>Design, content, ads and development work together, so you explain your business once.</dd></div>
-    <div><dt>Plain reporting</dt><dd>What we did, what it cost, what it brought in and what we’ll change next month.</dd></div>
-    <div><dt>Honest advice</dt><dd>If a service won’t help you, we’ll say so, even when it’s one of ours.</dd></div>
+    <div><dt>Strategy first</dt><dd>We agree on your goals and how to measure them before any budget is spent.</dd></div>
+    <div><dt>One dedicated team</dt><dd>Design, content, ads and development work together, so you need to explain your business only once.</dd></div>
+    <div><dt>Clear reporting</dt><dd>You will know what we did, what it cost, what results it achieved and what we plan next.</dd></div>
+    <div><dt>Honest advice</dt><dd>We recommend only the services that will genuinely help your business.</dd></div>
   </dl>
   ${btn('index.html#contact', 'Start a project')}
 </section>`;

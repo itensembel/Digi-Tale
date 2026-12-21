@@ -136,7 +136,7 @@
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(start, start);
   }
 
-  /* ---------- Project brief ---------- */
+  /* ---------- Enquiry form ---------- */
   const form = $('#brief');
   if (form) {
     const want = new URLSearchParams(location.search).get('service');
@@ -157,20 +157,20 @@
       const text = [`Name: ${data.name}`, data.business && `Business: ${data.business}`, `Contact: ${data.contact}`,
         data.services.length && `Services: ${data.services.join(', ')}`, data.message && `\n${data.message}`].filter(Boolean).join('\n');
       if (conf.endpoint) {
-        msg.textContent = 'Sending your brief…';
+        msg.textContent = 'Sending your enquiry…';
         try {
           const r = await fetch(conf.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
           if (!r.ok) throw new Error(r.status);
-          form.reset(); msg.textContent = 'Project brief sent. We’ll reply using the contact you gave us.';
-        } catch { msg.textContent = 'Your brief didn’t go through. Check your connection and send it again.'; }
+          form.reset(); msg.textContent = 'Thank you. Your enquiry has been sent, and we will reply using the contact details you gave.';
+        } catch { msg.textContent = 'Your enquiry could not be sent. Please check your connection and try again.'; }
       } else if (conf.whatsapp) {
         open(`https://wa.me/${conf.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-        msg.textContent = 'WhatsApp is open with your brief. Press send there to finish.';
+        msg.textContent = 'WhatsApp is open with your enquiry. Please press send there to finish.';
       } else if (conf.email) {
-        location.href = `mailto:${conf.email}?subject=${encodeURIComponent('Project brief from ' + data.name)}&body=${encodeURIComponent(text)}`;
-        msg.textContent = 'Your email app is open with the brief. Press send there to finish.';
+        location.href = `mailto:${conf.email}?subject=${encodeURIComponent('Website enquiry from ' + data.name)}&body=${encodeURIComponent(text)}`;
+        msg.textContent = 'Your email app is open with your enquiry. Please press send there to finish.';
       } else {
-        msg.textContent = 'This form isn’t connected yet, so your brief was not sent.';
+        msg.textContent = 'This form is not connected yet, so your enquiry was not sent.';
       }
     });
   }

@@ -180,7 +180,7 @@ p { text-wrap: pretty; }
 .group { margin-bottom: 10px; }
 .group-in { padding: 0 clamp(14px, 1.3vw, 22px) clamp(14px, 1.3vw, 22px); transform-origin: 50% 0; }
 .group-t { display: flex; align-items: center; gap: 4px 24px; min-height: 60px; }
-.group h3 { min-width: 3.2em; font-size: 1.7rem; font-stretch: 116%; }
+.group h3 { min-width: 4.7em; font-size: 1.7rem; font-stretch: 116%; }
 .group-t p { font-size: 1rem; }
 .group ul { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; }
 .group a { display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 20px; background: var(--tile); text-decoration: none; transition: background-color .3s; }
@@ -287,6 +287,7 @@ html:not(.motion) .turn { display: none; }
 .foot-word span { color: var(--lilac); transform-origin: 100% 50%; transform: rotateY(24deg); }
 .foot-word span + span { color: var(--orange); transform-origin: 0 50%; transform: rotateY(-24deg); }
 .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; }
+.foot-base address { font-style: normal; }
 .foot-base a { font-weight: 600; text-underline-offset: .25em; }
 .soc { display: flex; gap: 20px; }
 
@@ -296,7 +297,7 @@ html:not(.motion) .turn { display: none; }
 
 .chap { background: var(--white); }
 .chap-side { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px 28px; min-height: 64px; padding: 10px var(--gut); }
-.chap-side h2 { min-width: 3.2em; font-size: 1.8rem; font-stretch: 116%; }
+.chap-side h2 { min-width: 4.7em; font-size: 1.8rem; font-stretch: 116%; }
 .chap-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(32px, 5vw, 96px); padding: clamp(12px, 2vh, 24px) var(--gut) clamp(24px, 4vh, 44px); }
 .svc { display: grid; grid-template-columns: 88px 1fr; gap: 14px 22px; align-content: start; padding: 28px 0; scroll-margin-top: 130px; }
 .svc-pic { width: 88px; height: 88px; display: grid; place-items: center; transform-origin: 0 50%; transform: perspective(700px) rotateY(calc((1 - var(--o, 1)) * 82deg)); }
